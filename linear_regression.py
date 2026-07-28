@@ -4,37 +4,42 @@ from sklearn.model_selection import train_test_split
 
 import matplotlib.pyplot as plt
 import pandas as pd
-
+import copy
+import math
 
 data = fetch_california_housing()
-x, y = data.data, data.target
 
-print(x.shape)
-print(data.feature_names)
-print(y[:5])
+x_train, y_train = data.data, data.target
 
-#showing the data as a histogram
+print("Type of x_train:", type(x_train))
+print("first 5 elements of x_train area:\n", x_train[:5])
 
-df = pd.DataFrame(x, columns = data.feature_names)
-df["Price"] = y
+print("type of y_train:", type(y_train))
+print("first 5 elements of y_train area:\n", y_train[:5])
 
-df.hist(bins = 50, figsize=(12,8))
-plt.tight_layout()
+print ('The shape of x_train is:', x_train.shape)
+print ('The shape of y_train is: ', y_train.shape)
+print ('Number of training examples (m):', len(x_train))
+
+plt.scatter(x_train[:100,0], y_train[:100], marker = 'x', c= 'r') #x_train[:26,0] means "all rows column 0"
+
+plt.title("Graph")
+plt.ylabel("y-axis")
+plt.xlabel("x-axis")
 plt.show()
 
-#showing the data as a scatter plot
+def compute_cost(x,y,w,b):
+    #number of training examples
+    m = x.shape[0]
 
-plt.scatter(df["MedInc"], df["Price"], alpha=0.1, s=5)
-plt.xlabel("Median Income")
-plt.ylabel("House Price ($100k)")
-plt.title("Income vs House Price")
-plt.show()
+    total_cost = 0
 
-#showing the data as GEOGRAPHICAL DATA on a MAP
+    cost_sum = 0
+    for i in range(m):
+        f_wb = w*x[i]+b
+        cost = (f_wb - y[i])**2
+        cost_sum = cost_sum + cost
+    
+    total_cost = (1/(2*m))*cost_sum
 
-plt.scatter(df["Longitude"], df["Latitude"], c=df["Price"], cmap="viridis", s=5, alpha=0.5)
-plt.colorbar(label="Price ($100k)")
-plt.xlabel("Longitude")
-plt.ylabel("Latitude")
-plt.title("California housing prices by location")
-plt.show()
+    return total_cost
